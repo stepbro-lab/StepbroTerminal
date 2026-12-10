@@ -26,9 +26,9 @@ export function SidebarPeek() {
         const a = document.activeElement
         return !!a && !!panel()?.contains(a) && a.matches('input, textarea, [contenteditable]')
       }
-    })
+    }, window.step.platform)
     const onMove = (e: MouseEvent): void => peek.move(e.clientX, e.clientY, e.buttons)
-    const onLeave = (e: MouseEvent): void => peek.leave(e.clientX, e.clientY, e.buttons)
+    const onLeave = (e: MouseEvent): void => peek.leave(e.clientX, e.clientY, e.buttons, window.innerHeight)
     const onDown = (e: MouseEvent): void => peek.press(!!(e.target as Element | null)?.closest?.('aside[data-peek], [data-menu-layer]'))
     const onKey = (e: KeyboardEvent): void => peek.key(e.key === 'Escape', !!panel()?.contains(e.target as Node), !!useMenu.getState().items)
     const onBlur = (): void => peek.blur()

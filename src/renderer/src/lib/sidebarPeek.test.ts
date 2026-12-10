@@ -25,7 +25,7 @@ describe('the left edge', () => {
   })
 })
 
-describe('the sidebar out for a look', () => {
+describe.each(['darwin', 'linux'])('the sidebar out for a look on %s', (platform) => {
   const PANEL = { left: 8, top: 8, right: 248, bottom: 700 }
   let open = false
   let held = false
@@ -34,7 +34,7 @@ describe('the sidebar out for a look', () => {
     vi.useFakeTimers()
     open = false
     held = false
-    peek = new PeekController({ isOpen: () => open, setOpen: (v) => (open = v), panel: () => (open ? PANEL : null), held: () => held })
+    peek = new PeekController({ isOpen: () => open, setOpen: (v) => (open = v), panel: () => (open ? PANEL : null), held: () => held }, platform)
   })
   afterEach(() => {
     peek.dispose()
@@ -46,6 +46,33 @@ describe('the sidebar out for a look', () => {
     vi.advanceTimersByTime(PEEK_DWELL_MS)
     expect(open).toBe(true)
   }
+
+  it('keeps the original 10-pixel activation area', () => {
+    peek.move(20, 300, 0)
+    vi.advanceTimersByTime(500)
+    expect(open).toBe(false)
+    peek.move(10, 300, 0)
+    vi.advanceTimersByTime(PEEK_DWELL_MS)
+    expect(open).toBe(true)
+  })
+
+  it('keeps the original 320 ms dismissal delay', () => {
+    comeOut()
+    peek.move(600, 300, 0)
+    vi.advanceTimersByTime(319)
+    expect(open).toBe(true)
+    vi.advanceTimersByTime(1)
+    expect(open).toBe(false)
+  })
+
+  it('keeps the original left-edge exit behaviour', () => {
+    peek.leave(8, 300, 0, 760)
+    expect(open).toBe(false)
+    comeOut()
+    peek.leave(-1, 300, 0, 760)
+    vi.advanceTimersByTime(5000)
+    expect(open).toBe(true)
+  })
 
   it('comes out once the pointer rests at the edge, not before', () => {
     peek.move(500, 400, 0)
